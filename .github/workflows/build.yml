@@ -155,7 +155,11 @@ jobs:
           df -h /
           echo "=== early missing-module scan ==="
           make nothing -j"$(nproc)" > /tmp/analysis.log 2>&1 || true
-          grep -rhoE "missing dependencies: [A-Za-z0-9_.:+-]+" out/soong/build.ninja 2>/dev/null | sort -u | head -40 || true
+          grep -rhoE "missing dependencies: [A-Za-z0-9_.:+-]+" out/soong/build.ninja 2>/dev/null | sort -u > /tmp/missing.txt || true
+          if [ -s /tmp/missing.txt ]; then
+            echo "MISSING MODULES:"; cat /tmp/missing.txt; exit 1
+          fi
+          echo "no missing modules detected"
           make "${{ inputs.build_target }}image" -j"$(nproc)" 2>&1 | tee "$HOME/build.log"
 
       - name: Collect outputs
