@@ -1,4 +1,5 @@
 name: Build TWRP vendor_boot
+
 on:
   workflow_dispatch:
     inputs:
@@ -78,7 +79,6 @@ jobs:
         run: |
           mkdir -p "$HOME/bin"
           if ! curl -sSf -o "$HOME/bin/repo" https://storage.googleapis.com/git-repo-downloads/repo; then
-            echo "fallback to github repo tool"
             git clone --depth=1 https://github.com/GerritCodeReview/repo.git "$HOME/repo-src"
             cp "$HOME/repo-src/repo" "$HOME/bin/repo"
           fi
@@ -92,22 +92,26 @@ jobs:
           git config --global user.name "ci"
           git config --global user.email "ci@local"
           repo init --depth=1 -u "${{ inputs.manifest_url }}" -b "${{ inputs.manifest_branch }}" --no-repo-verify
-          # The minimal manifest removes external/guava, which tools/platform-compat needs at build time.
+          # The minimal manifest (remove-minimal.xml) strips projects that the TWRP 14.1 build needs.
           mkdir -p .repo/local_manifests
           cat > .repo/local_manifests/extra.xml <<'XMLEOF'
           <manifest>
             <project path="external/guava" name="platform/external/guava" revision="refs/tags/android-14.0.0_r67" />
+            <project path="external/gflags" name="platform/external/gflags" revision="refs/tags/android-14.0.0_r67" />
+            <project path="external/gson" name="platform/external/gson" revision="refs/tags/android-14.0.0_r67" />
+            <project path="external/javapoet" name="platform/external/javapoet" revision="refs/tags/android-14.0.0_r67" />
+            <project path="external/auto" name="platform/external/auto" revision="refs/tags/android-14.0.0_r67" />
           </manifest>
           XMLEOF
           repo manifest -o - > /tmp/manifest_check.xml
-          grep -q 'external/guava' /tmp/manifest_check.xml && echo "guava restored in manifest" || echo "WARN: guava not in merged manifest"
+          grep -q 'external/gflags' /tmp/manifest_check.xml && echo "extra projects restored in manifest" || echo "WARN: extra projects not in merged manifest"
           set -o pipefail
           repo sync -c -j"$(nproc)" --force-sync --no-clone-bundle --no-tags --retry-fetches 5 2>&1 | tail -80
           echo "=== verify key projects exist ==="
-          for f in build/make/core/main.mk external/guava/Android.bp bootable/recovery/Android.mk system/security/keystore2/aidl/Android.bp; do
+          for f in build/make/core/main.mk external/guava/Android.bp external/gflags/Android.bp bootable/recovery/Android.mk; do
             if [ -e "$f" ]; then echo "OK   $f"; else echo "MISS $f"; fi
           done
-          test -e external/guava/Android.bp
+          test -e external/gflags/Android.bp
           df -h /
 
       - name: Set swap space
@@ -134,7 +138,7 @@ jobs:
           echo "=== matching lunch choices ==="
           lunch 2>/dev/null | grep -i "${{ inputs.makefile_name }}" || true
           ok=0
-          for variant in "${{ inputs.makefile_name }}-ap2a-eng" "${{ inputs.makefile_name }}-ap3a-eng" "${{ inputs.makefile_name }}-ap1a-eng" "${{ inputs.makefile_name }}-eng" "${{ inputs.makefile_name }}-userdebug" "${{ inputs.makefile_name }}-ap2a-eng" "${{ inputs.makefile_name }}-ap3a-eng" "${{ inputs.makefile_name }}-ap3a-userdebug"; do
+          for variant in "${{ inputs.makefile_name }}-ap2a-eng" "${{ inputs.makefile_name }}-ap3a-eng" "${{ inputs.makefile_name }}-ap1a-eng" "${{ inputs.makefile_name }}-eng" "${{ inputs.makefile_name }}-userdebug"; do
             echo "=== trying lunch $variant ==="
             if lunch "$variant" > /tmp/lunch.log 2>&1; then
               ok=1
@@ -149,6 +153,9 @@ jobs:
             exit 1
           fi
           df -h /
+          echo "=== early missing-module scan ==="
+          make nothing -j"$(nproc)" > /tmp/analysis.log 2>&1 || true
+          grep -rhoE "missing dependencies: [A-Za-z0-9_.:+-]+" out/soong/build.ninja 2>/dev/null | sort -u | head -40 || true
           make "${{ inputs.build_target }}image" -j"$(nproc)" 2>&1 | tee "$HOME/build.log"
 
       - name: Collect outputs
