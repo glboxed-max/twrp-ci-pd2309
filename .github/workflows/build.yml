@@ -92,6 +92,15 @@ jobs:
           git config --global user.name "ci"
           git config --global user.email "ci@local"
           repo init --depth=1 -u "${{ inputs.manifest_url }}" -b "${{ inputs.manifest_branch }}" --no-repo-verify
+          # The minimal manifest removes external/guava, which tools/platform-compat needs at build time.
+          mkdir -p .repo/local_manifests
+          cat > .repo/local_manifests/extra.xml <<'XMLEOF'
+<manifest>
+  <project path="external/guava" name="platform/external/guava" revision="refs/tags/android-14.0.0_r67" />
+</manifest>
+XMLEOF
+          repo manifest -o - > /tmp/manifest_check.xml
+          grep -q 'external/guava' /tmp/manifest_check.xml && echo "guava restored in manifest" || echo "WARN: guava not in merged manifest"
           set -o pipefail
           repo sync -c -j"$(nproc)" --force-sync --no-clone-bundle --no-tags --retry-fetches 5 2>&1 | tail -80
           echo "=== verify key projects exist ==="
