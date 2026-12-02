@@ -98,7 +98,6 @@ jobs:
           <manifest>
             <project path="external/guava" name="platform/external/guava" revision="refs/tags/android-14.0.0_r67" />
             <project path="external/gflags" name="platform/external/gflags" revision="refs/tags/android-14.0.0_r67" />
-            <project path="external/gson" name="platform/external/gson" revision="refs/tags/android-14.0.0_r67" />
             <project path="external/javapoet" name="platform/external/javapoet" revision="refs/tags/android-14.0.0_r67" />
             <project path="external/auto" name="platform/external/auto" revision="refs/tags/android-14.0.0_r67" />
           </manifest>
