@@ -5,11 +5,11 @@ on:
       manifest_url:
         description: 'TWRP manifest URL'
         required: true
-        default: 'https://github.com/minimal-manifest-twrp/platform_manifest_twrp_aosp'
+        default: 'https://github.com/nebrassy/platform_manifest_twrp_aosp'
       manifest_branch:
         description: 'TWRP manifest branch'
         required: true
-        default: 'twrp-14.1'
+        default: 'twrp-14'
       device_tree_url:
         description: 'Device tree URL'
         required: true

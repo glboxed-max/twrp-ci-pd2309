@@ -1,0 +1,24 @@
+build/make/core/config.mk:804: warning: This device does not have Treble enabled. This is unsafe.
+build/make/core/config.mk:804: warning: This device does not have Treble enabled. This is unsafe.
+Trying dependencies-only mode on a non-existing device tree?
+build/make/core/config.mk:804: warning: This device does not have Treble enabled. This is unsafe.
+build/make/core/config.mk:804: warning: This device does not have Treble enabled. This is unsafe.
+
+============================================
+PLATFORM_VERSION_CODENAME=REL
+PLATFORM_VERSION=99.87.36
+PRODUCT_INCLUDE_TAGS=com.android.mainline mainline_module_prebuilt_nightly
+TARGET_PRODUCT=twrp_PD2309
+TARGET_BUILD_VARIANT=eng
+TARGET_ARCH=arm64
+TARGET_ARCH_VARIANT=armv8-2a
+TARGET_CPU_VARIANT=generic
+TARGET_2ND_ARCH=arm
+TARGET_2ND_ARCH_VARIANT=armv8-2a
+TARGET_2ND_CPU_VARIANT=generic
+HOST_OS=linux
+HOST_OS_EXTRA=Linux-6.8.0-1073-azure-x86_64-Ubuntu-22.04.5-LTS
+HOST_CROSS_OS=windows
+BUILD_ID=AP2A.240905.003
+OUT_DIR=out
+============================================
