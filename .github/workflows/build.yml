@@ -92,7 +92,13 @@ jobs:
           git config --global user.name "ci"
           git config --global user.email "ci@local"
           repo init --depth=1 -u "${{ inputs.manifest_url }}" -b "${{ inputs.manifest_branch }}" --no-repo-verify
-          repo sync -c -j"$(nproc)" --force-sync --no-clone-bundle --no-tags 2>&1 | tail -60
+          set -o pipefail
+          repo sync -c -j"$(nproc)" --force-sync --no-clone-bundle --no-tags --retry-fetches 5 2>&1 | tail -80
+          echo "=== verify key projects exist ==="
+          for f in build/make/core/main.mk external/guava/Android.bp bootable/recovery/Android.mk system/security/keystore2/aidl/Android.bp; do
+            if [ -e "$f" ]; then echo "OK   $f"; else echo "MISS $f"; fi
+          done
+          test -e external/guava/Android.bp
           df -h /
 
       - name: Set swap space
