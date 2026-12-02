@@ -9,7 +9,7 @@ on:
       manifest_branch:
         description: 'TWRP manifest branch'
         required: true
-        default: 'twrp-14'
+        default: 'twrp-14.1'
       device_tree_url:
         description: 'Device tree URL'
         required: true
@@ -114,7 +114,7 @@ jobs:
           echo "=== matching lunch choices ==="
           lunch 2>/dev/null | grep -i "${{ inputs.makefile_name }}" || true
           ok=0
-          for variant in "${{ inputs.makefile_name }}-eng" "${{ inputs.makefile_name }}-userdebug" "${{ inputs.makefile_name }}-ap2a-eng" "${{ inputs.makefile_name }}-ap3a-eng" "${{ inputs.makefile_name }}-ap3a-userdebug"; do
+          for variant in "${{ inputs.makefile_name }}-ap2a-eng" "${{ inputs.makefile_name }}-ap3a-eng" "${{ inputs.makefile_name }}-ap1a-eng" "${{ inputs.makefile_name }}-eng" "${{ inputs.makefile_name }}-userdebug" "${{ inputs.makefile_name }}-ap2a-eng" "${{ inputs.makefile_name }}-ap3a-eng" "${{ inputs.makefile_name }}-ap3a-userdebug"; do
             echo "=== trying lunch $variant ==="
             if lunch "$variant" > /tmp/lunch.log 2>&1; then
               ok=1
