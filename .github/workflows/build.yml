@@ -95,10 +95,10 @@ jobs:
           # The minimal manifest removes external/guava, which tools/platform-compat needs at build time.
           mkdir -p .repo/local_manifests
           cat > .repo/local_manifests/extra.xml <<'XMLEOF'
-<manifest>
-  <project path="external/guava" name="platform/external/guava" revision="refs/tags/android-14.0.0_r67" />
-</manifest>
-XMLEOF
+          <manifest>
+            <project path="external/guava" name="platform/external/guava" revision="refs/tags/android-14.0.0_r67" />
+          </manifest>
+          XMLEOF
           repo manifest -o - > /tmp/manifest_check.xml
           grep -q 'external/guava' /tmp/manifest_check.xml && echo "guava restored in manifest" || echo "WARN: guava not in merged manifest"
           set -o pipefail
