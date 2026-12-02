@@ -95,6 +95,11 @@ jobs:
           repo sync -c -j"$(nproc)" --force-sync --no-clone-bundle --no-tags 2>&1 | tail -60
           df -h /
 
+      - name: Set swap space
+        uses: pierotofy/set-swap-space@master
+        with:
+          swap-size-gb: 16
+
       - name: Clone device tree
         run: |
           cd "$HOME/android"
