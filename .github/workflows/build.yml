@@ -35,6 +35,10 @@ on:
         description: 'Image target prefix: vendorboot / recovery / boot'
         required: true
         default: 'vendorboot'
+      device_tree_tarball:
+        description: 'Optional: device tree tarball URL (overrides git clone)'
+        required: false
+        default: ''
 
 jobs:
   build:
@@ -118,12 +122,20 @@ jobs:
         with:
           swap-size-gb: 16
 
-      - name: Clone device tree
+      - name: Fetch device tree
         run: |
           cd "$HOME/android"
           rm -rf "${{ inputs.device_path }}"
-          git clone --depth=1 -b "${{ inputs.device_tree_branch }}" "${{ inputs.device_tree_url }}" "${{ inputs.device_path }}"
-          rm -rf "${{ inputs.device_path }}/.git"
+          mkdir -p "${{ inputs.device_path }}"
+          if [ -n "${{ inputs.device_tree_tarball }}" ]; then
+            echo "downloading tarball: ${{ inputs.device_tree_tarball }}"
+            curl -sSL --retry 5 --retry-delay 5 "${{ inputs.device_tree_tarball }}" -o /tmp/devtree.tar.gz
+            tar -xzf /tmp/devtree.tar.gz -C "${{ inputs.device_path }}"
+          else
+            git clone --depth=1 -b "${{ inputs.device_tree_branch }}" "${{ inputs.device_tree_url }}" "${{ inputs.device_path }}"
+            rm -rf "${{ inputs.device_path }}/.git"
+          fi
+          ls "${{ inputs.device_path }}" | head -20
           du -sh "${{ inputs.device_path }}"
 
       - name: Build image
